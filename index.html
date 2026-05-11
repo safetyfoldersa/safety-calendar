@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>تقويم موظف السلامة ⛑️</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#08111F;--surface:#0F1E35;--card:#152844;--border:#1E3A5F;
+      --amber:#F4A500;--amber-dim:#F4A50022;--blue:#38BDF8;--green:#34D399;
+      --purple:#A78BFA;--pink:#FB7185;--text:#E2EEF9;--text-dim:#7A9AC0;
+    }
+    html,body{height:100%;background:var(--bg);font-family:'Tajawal',sans-serif;color:var(--text)}
+    /* ── Header ── */
+    .header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;position:sticky;top:0;z-index:50}
+    .logo{font-size:20px;font-weight:900;background:linear-gradient(135deg,var(--amber),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .logo small{display:block;font-size:11px;color:var(--text-dim);-webkit-text-fill-color:var(--text-dim);font-weight:400}
+    .header-mid{display:flex;align-items:center;gap:10px}
+    .nav-title{font-size:17px;font-weight:700;min-width:190px;text-align:center}
+    .nav-btn{background:var(--card);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.2s}
+    .nav-btn:hover{background:var(--amber);color:#000;border-color:var(--amber)}
+    .today-btn{background:var(--amber);color:#000;border:none;padding:7px 14px;border-radius:8px;font-family:'Tajawal',sans-serif;font-weight:700;font-size:13px;cursor:pointer}
+    .view-switcher{display:flex;gap:3px;background:var(--card);border-radius:9px;padding:3px}
+    .vbtn{background:transparent;border:none;color:var(--text-dim);padding:6px 13px;border-radius:7px;font-family:'Tajawal',sans-serif;font-size:13px;cursor:pointer;transition:.2s}
+    .vbtn.active{background:var(--amber);color:#000;font-weight:700}
+    .vbtn:hover:not(.active){background:var(--border);color:var(--text)}
+    /* ── Main ── */
+    .main{padding:18px 20px;min-height:calc(100vh - 130px)}
+    /* ── Month ── */
+    .month-wrap{background:var(--surface);border-radius:12px;border:1px solid var(--border);overflow:hidden}
+    .wk-header{display:grid;grid-template-columns:repeat(7,1fr);background:var(--card);border-bottom:1px solid var(--border)}
+    .wk-cell{padding:9px;text-align:center;font-size:12px;font-weight:700;color:var(--text-dim)}
+    .wk-cell.fri{color:var(--amber)}
+    .days-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+    .day-cell{min-height:90px;padding:7px 5px;border-bottom:1px solid #1E3A5F33;border-left:1px solid #1E3A5F33;cursor:pointer;transition:background .15s}
+    .day-cell:hover{background:var(--card)}
+    .day-cell.other{opacity:.3}
+    .day-cell.is-today .dnum{background:var(--amber);color:#000;border-radius:50%;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-weight:800}
+    .day-cell.selected-cell{background:var(--amber-dim)}
+    .dnum{font-size:13px;font-weight:600;width:26px;height:26px;display:flex;align-items:center;justify-content:center;margin-bottom:3px}
+    .ebadge{font-size:9px;padding:2px 4px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;margin-bottom:2px}
+    .more{font-size:9px;color:var(--text-dim)}
+    /* ── Week ── */
+    .week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+    .wcol{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;min-height:280px}
+    .wcol.wtd{border-color:var(--amber)}
+    .wdh{font-size:11px;color:var(--text-dim);font-weight:600;margin-bottom:3px}
+    .wdn{font-size:19px;font-weight:800;margin-bottom:8px}
+    .wcol.wtd .wdn{color:var(--amber)}
+    .wev{font-size:10px;padding:4px 6px;border-radius:6px;margin-bottom:3px;line-height:1.4}
+    /* ── Day ── */
+    .day-view{background:var(--surface);border-radius:12px;border:1px solid var(--border);overflow:hidden}
+    .dvh{background:var(--card);padding:18px 22px;border-bottom:1px solid var(--border)}
+    .dvt{font-size:22px;font-weight:800}
+    .dvs{font-size:13px;color:var(--text-dim);margin-top:3px}
+    .devlist{padding:18px 22px}
+    .devitem{display:flex;align-items:flex-start;gap:14px;padding:13px 15px;background:var(--card);border-radius:10px;margin-bottom:9px;border-right:3px solid}
+    .deemoji{font-size:22px}
+    .dename{font-size:14px;font-weight:700}
+    .detype{font-size:11px;color:var(--text-dim);margin-top:2px}
+    .detime{font-size:11px;color:var(--text-dim);margin-top:3px}
+    .day-empty{text-align:center;padding:50px 20px;color:var(--text-dim)}
+    .day-empty .eicon{font-size:44px;margin-bottom:10px}
+    /* ── Year ── */
+    .year-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .mini-mo{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px;cursor:pointer;transition:.2s}
+    .mini-mo:hover{border-color:var(--amber);transform:translateY(-2px)}
+    .mmt{font-size:13px;font-weight:700;color:var(--amber);text-align:center;margin-bottom:6px}
+    .mmg{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+    .mmd{width:100%;aspect-ratio:1;border-radius:3px;font-size:8px;display:flex;align-items:center;justify-content:center;color:var(--text-dim)}
+    .mmd.mev{background:var(--amber);color:#000;border-radius:50%;font-weight:700}
+    .mmd.mtd{background:var(--blue);color:#000;border-radius:50%;font-weight:700}
+    .mmd.moth{opacity:.2}
+    /* ── Legend ── */
+    .legend{background:var(--surface);border-top:1px solid var(--border);padding:12px 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+    .ltitle{font-size:12px;color:var(--text-dim);font-weight:700;margin-left:6px}
+    .litem{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-dim)}
+    .ldot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+    /* ── FAB ── */
+    .fab{position:fixed;bottom:22px;left:22px;background:var(--amber);color:#000;border:none;width:52px;height:52px;border-radius:50%;font-size:26px;cursor:pointer;box-shadow:0 4px 20px #F4A50055;display:flex;align-items:center;justify-content:center;transition:.2s;z-index:40}
+    .fab:hover{transform:scale(1.1)}
+    /* ── Modal ── */
+    .overlay{position:fixed;inset:0;background:#000a;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+    .modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:22px;width:100%;max-width:400px}
+    .mtitle{font-size:17px;font-weight:800;margin-bottom:18px}
+    .fg{margin-bottom:12px}
+    .fl{font-size:12px;color:var(--text-dim);font-weight:600;margin-bottom:5px;display:block}
+    .fi{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:13px;direction:rtl;outline:none;transition:border .2s}
+    .fi:focus{border-color:var(--amber)}
+    .fs{width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:9px 11px;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:13px;direction:rtl;outline:none}
+    .emojis{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border-radius:8px;padding:8px;border:1px solid var(--border)}
+    .eopt{font-size:20px;cursor:pointer;padding:2px 4px;border-radius:5px;border:2px solid transparent;transition:.15s}
+    .eopt.sel{background:var(--amber-dim);border-color:var(--amber)}
+    .mbtns{display:flex;gap:8px;margin-top:18px}
+    .bsave{flex:1;background:var(--amber);color:#000;border:none;padding:10px;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+    .bcancel{flex:1;background:var(--card);color:var(--text);border:1px solid var(--border);padding:10px;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:14px;cursor:pointer}
+    /* ── Delete btn ── */
+    .del-btn{margin-right:auto;background:transparent;border:none;color:#FB7185;font-size:18px;cursor:pointer;padding:4px 8px;border-radius:6px;transition:.2s}
+    .del-btn:hover{background:#FB718522}
+    /* ── Add btn ── */
+    .add-day-btn{background:var(--amber);color:#000;border:none;padding:9px 18px;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:10px}
+    /* ── Saved badge ── */
+    .saved-badge{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--green);color:#000;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:700;z-index:200;animation:fadeout 2s forwards}
+    @keyframes fadeout{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+    @media(max-width:768px){.year-grid{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:repeat(3,1fr)}.header{justify-content:center}.nav-title{min-width:150px;font-size:14px}}
+    @media(max-width:480px){.week-grid{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect, useMemo } = React;
+
+/* ═══════════════════════════════════════════
+   البيانات الثابتة
+═══════════════════════════════════════════ */
+const MO = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const DA = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const DS = ["أحد","اثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"];
+
+const TYPES = {
+  safety_international:{label:"يوم دولي للسلامة",color:"#F4A500",bg:"#F4A50028"},
+  holiday_national:    {label:"إجازة وطنية",     color:"#34D399",bg:"#34D39928"},
+  holiday_eid:         {label:"إجازة عيد",        color:"#A78BFA",bg:"#A78BFA28"},
+  ramadan:             {label:"رمضان",             color:"#38BDF8",bg:"#38BDF828"},
+  personal:            {label:"حدث شخصي",          color:"#FB7185",bg:"#FB718528"},
+  inspection:          {label:"جولة تفتيش",        color:"#FBBF24",bg:"#FBBF2428"},
+  training:            {label:"تدريب",              color:"#60A5FA",bg:"#60A5FA28"},
+  meeting:             {label:"اجتماع",             color:"#4ADE80",bg:"#4ADE8028"},
+};
+
+const BASE_EVENTS = [
+  // الأيام الدولية 2025
+  {id:"d01",date:"2025-01-15",name:"اليوم العالمي للدفاع المدني",type:"safety_international",emoji:"🚒"},
+  {id:"d02",date:"2025-04-07",name:"اليوم العالمي للصحة",type:"safety_international",emoji:"🏥"},
+  {id:"d03",date:"2025-04-28",name:"اليوم العالمي للسلامة والصحة المهنية",type:"safety_international",emoji:"⛑️"},
+  {id:"d04",date:"2025-05-04",name:"اليوم العالمي للإطفاء",type:"safety_international",emoji:"🔥"},
+  {id:"d05",date:"2025-06-05",name:"يوم البيئة العالمي",type:"safety_international",emoji:"🌿"},
+  {id:"d06",date:"2025-09-13",name:"اليوم العالمي للإسعافات الأولية",type:"safety_international",emoji:"🩺"},
+  {id:"d07",date:"2025-10-13",name:"اليوم الدولي للحد من مخاطر الكوارث",type:"safety_international",emoji:"🌪️"},
+  // الأيام الدولية 2026
+  {id:"d08",date:"2026-01-15",name:"اليوم العالمي للدفاع المدني",type:"safety_international",emoji:"🚒"},
+  {id:"d09",date:"2026-04-07",name:"اليوم العالمي للصحة",type:"safety_international",emoji:"🏥"},
+  {id:"d10",date:"2026-04-28",name:"اليوم العالمي للسلامة والصحة المهنية",type:"safety_international",emoji:"⛑️"},
+  {id:"d11",date:"2026-05-04",name:"اليوم العالمي للإطفاء",type:"safety_international",emoji:"🔥"},
+  {id:"d12",date:"2026-06-05",name:"يوم البيئة العالمي",type:"safety_international",emoji:"🌿"},
+  {id:"d13",date:"2026-09-13",name:"اليوم العالمي للإسعافات الأولية",type:"safety_international",emoji:"🩺"},
+  {id:"d14",date:"2026-10-13",name:"اليوم الدولي للحد من مخاطر الكوارث",type:"safety_international",emoji:"🌪️"},
+  // إجازات وطنية 2025
+  {id:"n01",date:"2025-02-22",name:"يوم التأسيس السعودي",type:"holiday_national",emoji:"🇸🇦"},
+  {id:"n02",date:"2025-09-23",name:"اليوم الوطني السعودي",type:"holiday_national",emoji:"🇸🇦"},
+  // رمضان وعيد الفطر 2025
+  {id:"r01",date:"2025-03-01",name:"بداية شهر رمضان المبارك",type:"ramadan",emoji:"🌙"},
+  {id:"e01",date:"2025-03-30",name:"إجازة عيد الفطر - اليوم الأول",type:"holiday_eid",emoji:"🎊"},
+  {id:"e02",date:"2025-03-31",name:"إجازة عيد الفطر",type:"holiday_eid",emoji:"🎊"},
+  {id:"e03",date:"2025-04-01",name:"إجازة عيد الفطر",type:"holiday_eid",emoji:"🎊"},
+  {id:"e04",date:"2025-04-02",name:"إجازة عيد الفطر",type:"holiday_eid",emoji:"🎊"},
+  // عيد الأضحى 2025
+  {id:"a01",date:"2025-06-06",name:"إجازة عيد الأضحى - اليوم الأول",type:"holiday_eid",emoji:"🎊"},
+  {id:"a02",date:"2025-06-07",name:"إجازة عيد الأضحى",type:"holiday_eid",emoji:"🎊"},
+  {id:"a03",date:"2025-06-08",name:"إجازة عيد الأضحى",type:"holiday_eid",emoji:"🎊"},
+  {id:"a04",date:"2025-06-09",name:"إجازة عيد الأضحى",type:"holiday_eid",emoji:"🎊"},
+  // إجازات وطنية 2026
+  {id:"n03",date:"2026-02-22",name:"يوم التأسيس السعودي",type:"holiday_national",emoji:"🇸🇦"},
+  {id:"n04",date:"2026-09-23",name:"اليوم الوطني السعودي",type:"holiday_national",emoji:"🇸🇦"},
+  // رمضان وعيد الفطر 2026
+  {id:"r02",date:"2026-02-17",name:"بداية شهر رمضان المبارك",type:"ramadan",emoji:"🌙"},
+  {id:"e05",date:"2026-03-20",name:"إجازة عيد الفطر - اليوم الأول",type:"holiday_eid",emoji:"🎊"},
+  {id:"e06",date:"2026-03-21",name:"إجازة عيد الفطر",type:"holiday_eid",emoji:"🎊"},
+  {id:"e07",date:"2026-03-22",name:"إجازة عيد الفطر",type:"holiday_eid",emoji:"🎊"},
+  {id:"e08",date:"2026-03-23",name:"إجازة عيد الفطر",type:"holiday_eid",emoji:"🎊"},
+  // عيد الأضحى 2026
+  {id:"a05",date:"2026-05-27",name:"إجازة عيد الأضحى - اليوم الأول",type:"holiday_eid",emoji:"🎊"},
+  {id:"a06",date:"2026-05-28",name:"إجازة عيد الأضحى",type:"holiday_eid",emoji:"🎊"},
+  {id:"a07",date:"2026-05-29",name:"إجازة عيد الأضحى",type:"holiday_eid",emoji:"🎊"},
+  {id:"a08",date:"2026-05-30",name:"إجازة عيد الأضحى",type:"holiday_eid",emoji:"🎊"},
+];
+
+const EMOJIS = ["📌","🔍","📋","🛑","⚠️","🏗️","🧯","🦺","🧰","📊","📞","🚨","✅","🔧","📝","🏭","👷","🔒"];
+const fmt = (y,m,d) => `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+const todayStr = () => { const t=new Date(); return fmt(t.getFullYear(),t.getMonth(),t.getDate()); };
+
+/* ═══════════════════════════════════════════
+   المكوّن الرئيسي
+═══════════════════════════════════════════ */
+function SafetyCalendar() {
+  const today = new Date();
+
+  // ── State ──────────────────────────────────────────────────────────
+  const [view, setView]     = useState("month");
+  const [cur,  setCur]      = useState({ y: today.getFullYear(), m: today.getMonth(), d: today.getDate() });
+  const [selDate, setSelDate] = useState(todayStr());
+  const [saved, setSaved]   = useState(false);
+
+  // تحميل الأحداث من localStorage أو استخدام الافتراضية
+  const [events, setEvents] = useState(() => {
+    try {
+      const s = localStorage.getItem("safety_cal_v1");
+      return s ? JSON.parse(s) : BASE_EVENTS;
+    } catch { return BASE_EVENTS; }
+  });
+
+  // حفظ كل تغيير في localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem("safety_cal_v1", JSON.stringify(events));
+      setSaved(true);
+      const t = setTimeout(() => setSaved(false), 2000);
+      return () => clearTimeout(t);
+    } catch {}
+  }, [events]);
+
+  // Modal state
+  const [showModal, setShowModal] = useState(false);
+  const [newEv, setNewEv] = useState({ name:"", type:"personal", emoji:"📌", date: todayStr(), time:"" });
+
+  // ── Helpers ────────────────────────────────────────────────────────
+  const getEvs = d => events.filter(e => e.date === d);
+
+  const addEvent = () => {
+    if (!newEv.name.trim()) return;
+    setEvents(p => [...p, { ...newEv, id:"u"+Date.now() }]);
+    setShowModal(false);
+    setNewEv({ name:"", type:"personal", emoji:"📌", date: selDate, time:"" });
+  };
+
+  const deleteEvent = (id) => {
+    if (window.confirm("حذف هذا الحدث؟")) {
+      setEvents(p => p.filter(e => e.id !== id));
+    }
+  };
+
+  // ── Navigation ─────────────────────────────────────────────────────
+  const nav = dir => {
+    if (view === "year") { setCur(c => ({ ...c, y: c.y + dir })); return; }
+    if (view === "month") {
+      setCur(c => {
+        let m = c.m + dir, y = c.y;
+        if (m > 11) { m=0; y++; } if (m < 0) { m=11; y--; }
+        return { ...c, y, m };
+      }); return;
+    }
+    if (view === "week") {
+      const b = new Date(cur.y, cur.m, cur.d);
+      b.setDate(b.getDate() + dir*7);
+      setCur({ y: b.getFullYear(), m: b.getMonth(), d: b.getDate() }); return;
+    }
+    if (view === "day") {
+      const b = new Date(cur.y, cur.m, cur.d);
+      b.setDate(b.getDate() + dir);
+      const ds = fmt(b.getFullYear(), b.getMonth(), b.getDate());
+      setCur({ y: b.getFullYear(), m: b.getMonth(), d: b.getDate() });
+      setSelDate(ds);
+    }
+  };
+
+  const goToday = () => {
+    const t = new Date();
+    setCur({ y: t.getFullYear(), m: t.getMonth(), d: t.getDate() });
+    setSelDate(todayStr());
+  };
+
+  const navTitle = useMemo(() => {
+    if (view==="year") return String(cur.y);
+    if (view==="month") return `${MO[cur.m]} ${cur.y}`;
+    if (view==="week") {
+      const b = new Date(cur.y,cur.m,cur.d);
+      const s = new Date(b); s.setDate(b.getDate()-b.getDay());
+      const e = new Date(s); e.setDate(s.getDate()+6);
+      return `${s.getDate()} - ${e.getDate()} ${MO[e.getMonth()]} ${e.getFullYear()}`;
+    }
+    return `${DA[new Date(cur.y,cur.m,cur.d).getDay()]} ${cur.d} ${MO[cur.m]} ${cur.y}`;
+  }, [view, cur]);
+
+  /* ── Month View ───────────────────────────────────────────────────── */
+  const MonthView = () => {
+    const fd  = new Date(cur.y, cur.m, 1).getDay();
+    const dim = new Date(cur.y, cur.m+1, 0).getDate();
+    const dip = new Date(cur.y, cur.m, 0).getDate();
+    const cells = [];
+    for (let i=fd-1; i>=0; i--) cells.push({d: dip-i, cur:false, prev:true});
+    for (let i=1; i<=dim; i++) cells.push({d:i, cur:true});
+    const rem = 42-cells.length;
+    for (let i=1; i<=rem; i++) cells.push({d:i, cur:false, next:true});
+
+    return (
+      <div className="month-wrap">
+        <div className="wk-header">
+          {DS.map((d,i) => <div key={d} className={`wk-cell${i===5?" fri":""}`}>{d}</div>)}
+        </div>
+        <div className="days-grid">
+          {cells.map((cell, idx) => {
+            let y=cur.y, m=cur.m;
+            if (cell.prev) { m--; if(m<0){m=11;y--;} }
+            if (cell.next) { m++; if(m>11){m=0;y++;} }
+            const ds  = fmt(y,m,cell.d);
+            const evs = getEvs(ds);
+            const isT = ds===todayStr();
+            const isSel = ds===selDate;
+            return (
+              <div key={idx}
+                className={`day-cell${!cell.cur?" other":""}${isT?" is-today":""}${isSel?" selected-cell":""}`}
+                onClick={() => { setSelDate(ds); if(cell.cur){setCur(c=>({...c,d:cell.d}));setView("day");} }}
+              >
+                <div className="dnum">{cell.d}</div>
+                {evs.slice(0,2).map(ev => {
+                  const t = TYPES[ev.type]||TYPES.personal;
+                  return <div key={ev.id} className="ebadge" style={{background:t.bg,color:t.color}}>{ev.emoji} {ev.name}</div>;
+                })}
+                {evs.length>2 && <div className="more">+{evs.length-2} أخرى</div>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  /* ── Week View ────────────────────────────────────────────────────── */
+  const WeekView = () => {
+    const b = new Date(cur.y,cur.m,cur.d);
+    const s = new Date(b); s.setDate(b.getDate()-b.getDay());
+    const days = Array.from({length:7},(_,i)=>{ const d=new Date(s); d.setDate(s.getDate()+i); return d; });
+    return (
+      <div className="week-grid">
+        {days.map((d,i) => {
+          const ds  = fmt(d.getFullYear(),d.getMonth(),d.getDate());
+          const evs = getEvs(ds);
+          const isT = ds===todayStr();
+          return (
+            <div key={i} className={`wcol${isT?" wtd":""}`}>
+              <div className="wdh">{DS[i]}</div>
+              <div className="wdn">{d.getDate()}</div>
+              {evs.map(ev => {
+                const t=TYPES[ev.type]||TYPES.personal;
+                return <div key={ev.id} className="wev" style={{background:t.bg,color:t.color}}>{ev.emoji} {ev.name}</div>;
+              })}
+              {evs.length===0 && <div style={{fontSize:10,color:"var(--text-dim)"}}>لا أحداث</div>}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  /* ── Day View ─────────────────────────────────────────────────────── */
+  const DayView = () => {
+    const evs = getEvs(selDate);
+    const [y,m,d] = selDate.split("-").map(Number);
+    const dow = new Date(y,m-1,d).getDay();
+    return (
+      <div className="day-view">
+        <div className="dvh">
+          <div className="dvt">{DA[dow]}، {d} {MO[m-1]} {y}</div>
+          <div className="dvs">{evs.length===0 ? "لا توجد أحداث مجدولة" : `${evs.length} حدث مجدول`}</div>
+        </div>
+        <div className="devlist">
+          {evs.length===0 ? (
+            <div className="day-empty">
+              <div className="eicon">📅</div>
+              <div>لا توجد أحداث في هذا اليوم</div>
+              <br/>
+              <button className="add-day-btn" onClick={()=>{setNewEv(p=>({...p,date:selDate}));setShowModal(true);}}>+ إضافة حدث</button>
+            </div>
+          ) : (
+            <>
+              {evs.map(ev => {
+                const t=TYPES[ev.type]||TYPES.personal;
+                return (
+                  <div key={ev.id} className="devitem" style={{borderColor:t.color}}>
+                    <div className="deemoji">{ev.emoji}</div>
+                    <div style={{flex:1}}>
+                      <div className="dename" style={{color:t.color}}>{ev.name}</div>
+                      <div className="detype">{t.label}</div>
+                      {ev.time && <div className="detime">🕐 {ev.time}</div>}
+                    </div>
+                    {ev.id.startsWith("u") && (
+                      <button className="del-btn" onClick={()=>deleteEvent(ev.id)} title="حذف">🗑</button>
+                    )}
+                  </div>
+                );
+              })}
+              <button className="add-day-btn" onClick={()=>{setNewEv(p=>({...p,date:selDate}));setShowModal(true);}}>+ إضافة حدث آخر</button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  /* ── Year View ────────────────────────────────────────────────────── */
+  const YearView = () => (
+    <div className="year-grid">
+      {Array.from({length:12},(_,mi) => {
+        const fd  = new Date(cur.y,mi,1).getDay();
+        const dim = new Date(cur.y,mi+1,0).getDate();
+        const cells=[];
+        for(let i=0;i<fd;i++) cells.push(null);
+        for(let d=1;d<=dim;d++) cells.push(d);
+        while(cells.length%7!==0) cells.push(null);
+        return (
+          <div key={mi} className="mini-mo" onClick={()=>{setCur(c=>({...c,m:mi}));setView("month");}}>
+            <div className="mmt">{MO[mi]}</div>
+            <div className="mmg">
+              {DS.map(d=><div key={d} style={{fontSize:7,textAlign:"center",color:"var(--text-dim)"}}>{d.charAt(0)}</div>)}
+              {cells.map((d,i) => {
+                if(!d) return <div key={i} className="mmd moth"/>;
+                const ds=fmt(cur.y,mi,d);
+                const hev=events.some(e=>e.date===ds);
+                const itd=ds===todayStr();
+                return <div key={i} className={`mmd${itd?" mtd":hev?" mev":""}`}>{d}</div>;
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  /* ── Add Modal ─────────────────────────────────────────────────────── */
+  const Modal = () => (
+    <div className="overlay" onClick={e=>e.target.className==="overlay"&&setShowModal(false)}>
+      <div className="modal">
+        <div className="mtitle">➕ إضافة حدث جديد</div>
+
+        <div className="fg">
+          <label className="fl">اسم الحدث *</label>
+          <input className="fi" placeholder="مثال: جولة تفتيش الموقع أ" value={newEv.name}
+            onChange={e=>setNewEv(p=>({...p,name:e.target.value}))}/>
+        </div>
+
+        <div className="fg">
+          <label className="fl">التاريخ</label>
+          <input type="date" className="fi" value={newEv.date}
+            onChange={e=>setNewEv(p=>({...p,date:e.target.value}))}/>
+        </div>
+
+        <div className="fg">
+          <label className="fl">الوقت (اختياري)</label>
+          <input type="time" className="fi" value={newEv.time}
+            onChange={e=>setNewEv(p=>({...p,time:e.target.value}))}/>
+        </div>
+
+        <div className="fg">
+          <label className="fl">التصنيف</label>
+          <select className="fs" value={newEv.type}
+            onChange={e=>setNewEv(p=>({...p,type:e.target.value}))}>
+            {Object.entries(TYPES).map(([k,t])=>(
+              <option key={k} value={k}>{t.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="fg">
+          <label className="fl">الأيقونة</label>
+          <div className="emojis">
+            {EMOJIS.map(em=>(
+              <span key={em} className={`eopt${newEv.emoji===em?" sel":""}`}
+                onClick={()=>setNewEv(p=>({...p,emoji:em}))}>{em}</span>
+            ))}
+          </div>
+        </div>
+
+        <div className="mbtns">
+          <button className="bsave" onClick={addEvent}>💾 حفظ</button>
+          <button className="bcancel" onClick={()=>setShowModal(false)}>إلغاء</button>
+        </div>
+      </div>
+    </div>
+  );
+
+  /* ── Render ──────────────────────────────────────────────────────── */
+  return (
+    <div>
+      {/* Saved indicator */}
+      {saved && <div className="saved-badge">✅ تم الحفظ تلقائياً</div>}
+
+      {/* Header */}
+      <div className="header">
+        <div className="logo">⛑️ تقويم السلامة<small>Safety Officer Calendar</small></div>
+
+        <div className="header-mid">
+          <button className="nav-btn" onClick={()=>nav(-1)}>›</button>
+          <div className="nav-title">{navTitle}</div>
+          <button className="nav-btn" onClick={()=>nav(1)}>‹</button>
+          <button className="today-btn" onClick={goToday}>اليوم</button>
+        </div>
+
+        <div className="view-switcher">
+          {[["day","يومي"],["week","أسبوعي"],["month","شهري"],["year","سنوي"]].map(([k,l])=>(
+            <button key={k} className={`vbtn${view===k?" active":""}`}
+              onClick={()=>{setView(k);if(k==="day"){goToday();}}}>
+              {l}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Views */}
+      <div className="main">
+        {view==="month" && <MonthView/>}
+        {view==="week"  && <WeekView/>}
+        {view==="day"   && <DayView/>}
+        {view==="year"  && <YearView/>}
+      </div>
+
+      {/* Legend */}
+      <div className="legend">
+        <span className="ltitle">التصنيفات:</span>
+        {Object.entries(TYPES).map(([k,t])=>(
+          <div key={k} className="litem">
+            <div className="ldot" style={{background:t.color}}/>
+            {t.label}
+          </div>
+        ))}
+      </div>
+
+      {/* FAB */}
+      <button className="fab" onClick={()=>{setNewEv(p=>({...p,date:selDate}));setShowModal(true);}}>＋</button>
+
+      {/* Modal */}
+      {showModal && <Modal/>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<SafetyCalendar/>);
+</script>
+</body>
+</html>
